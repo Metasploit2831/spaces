@@ -11,7 +11,7 @@ import {
   useState,
 } from "react";
 import { fileToDataUrl, payloadsFromPaste } from "../lib/clipboard";
-import { parseSpacesPayload } from "../lib/dragPayload";
+import { payloadFromUrl, parseSpacesPayload } from "../lib/dragPayload";
 import { computeBoundingBox, normalizeRect, rectsIntersect, Rect } from "../lib/geometry";
 import { getPageSource, makeId, nowIso } from "../lib/sourceMetadata";
 import { DraftPayload, Space, SpaceCard, SpaceGroup } from "../types/space";
@@ -29,7 +29,8 @@ type SpaceCanvasProps = {
 function defaultSize(type: DraftPayload["type"]) {
   if (type === "image" || type === "screenshot") return { width: 190, height: 140 };
   if (type === "link") return { width: 180, height: 132 };
-  if (type === "file" || type === "audio" || type === "video") return { width: 180, height: 118 };
+  if (type === "video") return { width: 240, height: 310 };
+  if (type === "file" || type === "audio") return { width: 180, height: 118 };
   return { width: 180, height: 128 };
 }
 
@@ -61,6 +62,7 @@ export function SpaceCanvas({ space, onChange, expanded = false }: SpaceCanvasPr
   const [selectedCardIds, setSelectedCardIds] = useState<string[]>([]);
   const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null);
   const [dragOver, setDragOver] = useState(false);
+  const [dropError, setDropError] = useState("");
   const [selectionStart, setSelectionStart] = useState<{ x: number; y: number } | null>(null);
   const [selectionRect, setSelectionRect] = useState<Rect | null>(null);
   const [canvasMenu, setCanvasMenu] = useState<{ x: number; y: number } | null>(null);
@@ -85,9 +87,16 @@ export function SpaceCanvas({ space, onChange, expanded = false }: SpaceCanvasPr
     };
   };
 
-  const addPayloads = async (payloads: DraftPayload[], x: number, y: number) => {
+  const addPayloads = async (payloads: DraftPayload[], x: number, y: number, groupId?: string) => {
     const cards = payloads.map((payload, index) => cardFromPayload(space.id, payload, x + index * 18, y + index * 18));
-    update({ ...space, cards: [...space.cards, ...cards] });
+    const nextCards = [...space.cards, ...cards];
+    const groups = space.groups.map(group => {
+      if (group.id !== groupId) return group;
+      const cardIds = [...group.cardIds, ...cards.map(card => card.id)];
+      const bounds = computeBoundingBox(nextCards.filter(card => cardIds.includes(card.id)));
+      return { ...group, ...bounds, cardIds };
+    });
+    update({ ...space, cards: nextCards, groups });
     setSelectedCardIds(cards.map((card) => card.id));
   };
 
@@ -95,11 +104,12 @@ export function SpaceCanvas({ space, onChange, expanded = false }: SpaceCanvasPr
     return Promise.all(
       files.map(async (file) => {
         const isImage = file.type.startsWith("image/");
-        const isVideo = file.type.startsWith("video/");
+        const isVideo = file.type.startsWith("video/") || /\.(mp4|webm|mov|m4v|ogv)$/i.test(file.name);
+        if (isVideo && file.size > 4 * 1024 * 1024) throw new Error("Video exceeds the 4 MB local clip limit. Drop a video URL instead.");
         const isAudio = file.type.startsWith("audio/");
         return {
           type: isImage ? "image" : isVideo ? "video" : isAudio ? "audio" : "file",
-          src: isImage ? await fileToDataUrl(file) : URL.createObjectURL(file),
+          src: isImage || isVideo ? await fileToDataUrl(file) : URL.createObjectURL(file),
           content: file.name,
           fileName: file.name,
           fileType: file.type || "Unknown file",
@@ -231,19 +241,23 @@ export function SpaceCanvas({ space, onChange, expanded = false }: SpaceCanvasPr
     event.preventDefault();
     setDragOver(false);
     const point = pointFromEvent(event);
-    if (event.dataTransfer.files.length) {
-      await addPayloads(await payloadsFromFiles(Array.from(event.dataTransfer.files)), point.x, point.y);
-      return;
+    setDropError("");
+    const group = [...space.groups].reverse().find(g => point.x >= g.x && point.x <= g.x + g.width && point.y >= g.y && point.y <= g.y + g.height);
+    try {
+      const files = Array.from(event.dataTransfer.files);
+      const payload = files.length ? null : parseSpacesPayload(event.dataTransfer);
+      const payloads = files.length ? await payloadsFromFiles(files) : payload ? [payload] : [];
+      if (payloads.length) await addPayloads(payloads, point.x, point.y, group?.id);
+    } catch (error) {
+      setDropError(error instanceof Error ? error.message : "Unable to add video.");
     }
-    const payload = parseSpacesPayload(event.dataTransfer);
-    if (payload) await addPayloads([payload], point.x, point.y);
   };
 
   const handlePaste = async (event: ReactClipboardEvent<HTMLDivElement>) => {
     const payloads = await payloadsFromPaste(event.nativeEvent);
     if (!payloads.length) return;
     event.preventDefault();
-    await addPayloads(payloads, 28 + selectedCardIds.length * 12, 34 + selectedCardIds.length * 12);
+    await addPayloads(payloads.map(p => p.type === "text" && /^https?:\/\//i.test(p.content || "") ? payloadFromUrl(p.content!) : p), 28 + selectedCardIds.length * 12, 34 + selectedCardIds.length * 12);
   };
 
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
@@ -261,6 +275,7 @@ export function SpaceCanvas({ space, onChange, expanded = false }: SpaceCanvasPr
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
+      {dropError && <div role="alert" className="p-2 text-xs text-red-400">{dropError}</div>}
       {!expanded ? (
         <CanvasToolbar
           canGroup={selectedCardIds.length > 1}
