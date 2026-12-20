@@ -9,23 +9,39 @@ export function setSpacesPayload(dataTransfer: DataTransfer, payload: DraftPaylo
   if (payload.url) dataTransfer.setData("text/uri-list", payload.url);
 }
 
+export function payloadFromUrl(value: string): DraftPayload {
+  const url = value.trim();
+  try {
+    const parsed = new URL(url);
+    if (!["http:", "https:"].includes(parsed.protocol)) return { type: "text", content: url };
+    if (/\.(mp4|webm|mov|m4v|ogv)$/i.test(parsed.pathname)) return { type: "video", src: url, url, content: url };
+    if (/^(www\.|m\.)?youtube\.com$|^youtu\.be$|^(www\.|player\.)?vimeo\.com$/i.test(parsed.hostname)) return { type: "video", url, content: url };
+    return { type: "link", url, content: url };
+  } catch { return { type: "text", content: url }; }
+}
+
 export function parseSpacesPayload(dataTransfer: DataTransfer): DraftPayload | null {
   const custom = dataTransfer.getData(SPACES_MIME);
   if (custom) {
     try {
-      return JSON.parse(custom) as DraftPayload;
+      const payload = JSON.parse(custom) as DraftPayload;
+      if (payload.url && (payload.type === "link" || payload.type === "video")) {
+        const detected = payloadFromUrl(payload.url);
+        if (detected.type === "video") return { ...payload, ...detected, content: payload.content || detected.content, src: detected.src || (payload.src?.startsWith("blob:") ? undefined : payload.src) };
+      }
+      return payload;
     } catch {
       return null;
     }
   }
 
   const uri = dataTransfer.getData("text/uri-list");
-  if (uri) return { type: "link", url: uri, content: uri };
+  if (uri) return payloadFromUrl(uri.split(/\r?\n/).find(line => line && !line.startsWith("#")) || "");
 
   const text = dataTransfer.getData("text/plain");
   if (text) {
     const maybeUrl = /^https?:\/\//i.test(text.trim());
-    return maybeUrl ? { type: "link", url: text.trim(), content: text.trim() } : { type: "text", content: text };
+    return maybeUrl ? payloadFromUrl(text) : { type: "text", content: text };
   }
 
   return null;
