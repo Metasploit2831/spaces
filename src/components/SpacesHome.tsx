@@ -15,7 +15,7 @@ type SpacesHomeProps = {
 
 function Preview({ space }: { space: Space }) {
   return (
-    <div className="spaces-folder-preview relative h-24 overflow-hidden rounded-lg border border-[#23252a] bg-[#0f1011]">
+    <div className="spaces-folder-preview relative h-32 overflow-hidden rounded-lg border border-[#23252a] bg-[#0f1011]">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_75%_15%,rgba(94,106,210,0.22),transparent_24%),linear-gradient(rgba(255,255,255,0.04)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.04)_1px,transparent_1px)] [background-size:auto,18px_18px,18px_18px]" />
       {space.groups.slice(0, 2).map((group) => (
         <div
@@ -44,7 +44,8 @@ export function SpacesHome({ spaces, onCreate, onOpen, onRename, onDuplicate, on
   );
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div className="spaces-home flex min-h-0 flex-1 flex-col">
+      <div className="spaces-home-intro"><span>YOUR COLLECTIONS</span><h2>Make room for ideas.</h2><p>Collect, connect and organize anything.</p></div>
       <div className="px-4 pb-3">
         <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-2.5 text-[#62666d]" size={15} />
@@ -62,7 +63,7 @@ export function SpacesHome({ spaces, onCreate, onOpen, onRename, onDuplicate, on
               <Plus size={22} />
             </div>
             <div>
-              <p className="text-[15px] font-medium tracking-[-0.01em] text-[#f7f8f8]">Add New Space</p>
+              <p className="text-[15px] font-medium tracking-[-0.01em] text-[#f7f8f8]">New Space</p>
               <p className="mt-0.5 text-xs font-normal text-[#8a8f98]">Start a blank canvas</p>
             </div>
           </button>
