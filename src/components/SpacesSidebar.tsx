@@ -183,7 +183,7 @@ export function SpacesSidebar() {
           title="Resize sidebar"
         />
         <div className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-[radial-gradient(circle_at_top,rgba(94,106,210,0.12),transparent_55%)]" />
-        <header className="relative flex min-h-[68px] items-center gap-2 border-b border-[#23252a] bg-[#08090a] px-2 py-4 text-[#f7f8f8]">
+        <header className="spaces-header relative flex min-h-[68px] items-center gap-2 border-b border-[#23252a] bg-[#08090a] px-2 py-4 text-[#f7f8f8]">
           {screen === "canvas" ? (
             <IconButton label="Back to Spaces Home" onClick={() => setScreen("home")}>
               <Home size={16} />
@@ -196,8 +196,8 @@ export function SpacesSidebar() {
 
           {screen === "home" ? (
             <div>
-              <h1 className="text-[24px] font-semibold leading-none tracking-[-0.02em] text-[#f7f8f8]">Spaces</h1>
-              <p className="mt-1 text-[11px] font-normal text-[#8a8f98]">Drag anything. Paste anything. Group anything.</p>
+              <h1 className="text-[26px] font-semibold leading-none tracking-[-0.02em] text-[#f7f8f8]">Spaces</h1>
+              <p className="mt-1 text-[11px] font-normal text-[#8a8f98]">Your visual workspace</p>
             </div>
           ) : activeSpace ? (
             <input
@@ -219,6 +219,7 @@ export function SpacesSidebar() {
                 </Button>
               </>
             ) : null}
+            <span className="spaces-version" title="Bencho-inspired build">V2</span>
             <IconButton label="Sound settings" onClick={() => setSoundOpen(v => !v)}>{sound.enabled ? <Volume2 size={16}/> : <VolumeX size={16}/>}</IconButton>
             {soundOpen && <div className="absolute right-3 top-16 z-50 w-48 rounded-xl border border-[#323334] bg-[#161718] p-3 shadow-xl">
               <label className="flex items-center justify-between text-xs">UI sounds <input type="checkbox" checked={sound.enabled} onChange={e => changeSound(e.target.checked,sound.volume)}/></label>
