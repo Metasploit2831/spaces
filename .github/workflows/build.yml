@@ -2,7 +2,7 @@ name: Build Spaces Chrome Extension
 on:
   push:
     branches:
-      - feature/video-support
+      - feature/bencho-reskin
   workflow_dispatch:
 jobs:
   build:
@@ -18,9 +18,9 @@ jobs:
       - run: npm ci
       - run: npm run build
       - name: Package Chrome extension
-        run: cd dist && zip -r ../spaces-video-support.zip .
+        run: cd dist && zip -r ../spaces-bencho-reskin.zip .
       - uses: actions/upload-artifact@v4
         with:
-          name: spaces-video-support
-          path: spaces-video-support.zip
+          name: spaces-bencho-reskin
+          path: spaces-bencho-reskin.zip
           retention-days: 7
