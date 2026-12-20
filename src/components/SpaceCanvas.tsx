@@ -42,6 +42,7 @@ function cardFromPayload(spaceId: string, payload: DraftPayload, x: number, y: n
     type: payload.type,
     content: payload.content,
     src: payload.src,
+    thumbnail: payload.thumbnail,
     url: payload.url,
     fileName: payload.fileName,
     fileType: payload.fileType,
