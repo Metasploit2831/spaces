@@ -1,4 +1,4 @@
-import { AudioLines, Copy, File, FileImage, Film, Image, Link2, LucideIcon, MoreHorizontal, Trash2 } from "lucide-react";
+import { AudioLines, Copy, File, FileImage, Film, Image, Link2, LucideIcon, MoreHorizontal, Play, Trash2 } from "lucide-react";
 import { CSSProperties, PointerEvent, useState } from "react";
 import { formatBytes, domainFromUrl, relativeTime } from "../lib/sourceMetadata";
 import { SpaceCard } from "../types/space";
@@ -39,6 +39,7 @@ export function CardNode({
 }: CardNodeProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [videoError, setVideoError] = useState(false);
+  const [thumbnailError, setThumbnailError] = useState(false);
   const [dragStart, setDragStart] = useState<{ x: number; y: number } | null>(null);
   const [badge, BadgeIcon] = typeBadge(card);
 
@@ -101,6 +102,7 @@ export function CardNode({
           <video
             className="max-h-44 w-full bg-[#08090a] object-cover"
             src={card.src}
+            poster={card.thumbnail}
             onError={() => setVideoError(true)}
             controls
             muted
@@ -109,6 +111,13 @@ export function CardNode({
           />
         </div>
       ) : null}
+
+      {card.type === "video" && (!card.src || videoError) && (
+        <a href={card.url && /^https?:\/\//i.test(card.url) ? card.url : undefined} target="_blank" rel="noreferrer" aria-label="Open original video" className="relative grid aspect-video w-full place-items-center overflow-hidden border-b border-[#23252a] bg-[#161718]">
+          {card.thumbnail && !thumbnailError && <img src={card.thumbnail} onError={() => setThumbnailError(true)} alt="Video preview" draggable={false} className="absolute inset-0 h-full w-full object-cover" />}
+          <span className="relative grid h-10 w-10 place-items-center rounded-full bg-black/70 text-white"><Play size={20} fill="currentColor" /></span>
+        </a>
+      )}
 
       {card.type === "text" ? (
         <textarea
@@ -127,9 +136,6 @@ export function CardNode({
         </a>
       ) : card.type === "video" ? (
         <div className="p-3">
-          <div className="mb-3 grid h-10 w-10 place-items-center rounded-md bg-[#161718] text-[#5e6ad2]">
-            <Film size={18} />
-          </div>
           <p className="line-clamp-2 text-sm font-bold">{card.fileName || card.content || card.url || "Captured video"}</p>
           {!card.src && <p className="mt-1 text-xs text-[#8a8f98]">Video reference · playback on source site</p>}
           {videoError && <p role="status" className="mt-1 text-xs text-red-400">Video cannot be played here.</p>}
