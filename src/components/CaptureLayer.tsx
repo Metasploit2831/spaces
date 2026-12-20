@@ -51,6 +51,7 @@ export function CaptureLayer() {
         const article = target.closest("article") || video?.closest("article");
         const post = article?.querySelector('a[href*="/status/"] time')?.closest("a") as HTMLAnchorElement | null;
         const permalink = post || article?.querySelector<HTMLAnchorElement>('a[href*="/status/"], a[href*="/reel/"], a[href*="/p/"], a[href*="/video/"]');
+        const preview = article?.querySelector<HTMLImageElement>('img[src*="video_thumb"], img[src*="ext_tw_video_thumb"], img[src*="amplify_video_thumb"]');
         const raw = video?.currentSrc || video?.src || "";
         const src = /^https?:\/\//i.test(raw) && !/\.(m3u8|mpd)(?:$|\?)/i.test(raw) ? raw : undefined;
         const url = permalink?.href || embedded?.src || location.href;
@@ -58,7 +59,7 @@ export function CaptureLayer() {
           x: Math.max(8, Math.min(rect.left + 8, window.innerWidth - 40)),
           y: Math.max(8, Math.min(rect.top + 8, window.innerHeight - 40)),
           video: video instanceof HTMLVideoElement ? video : undefined,
-          payload: { type: "video", src, url, thumbnail: video instanceof HTMLVideoElement ? video.poster || undefined : undefined, content: article?.querySelector('[data-testid="tweetText"]')?.textContent || video?.getAttribute("aria-label") || document.title || "Captured video" },
+          payload: { type: "video", src, url, thumbnail: (video instanceof HTMLVideoElement ? video.poster : "") || preview?.currentSrc || preview?.src || undefined, content: article?.querySelector('[data-testid="tweetText"]')?.textContent || video?.getAttribute("aria-label") || document.title || "Captured video" },
         });
         return;
       }
