@@ -1,3 +1,4 @@
+import { playSound } from "../lib/sounds";
 import { Clipboard, FileText, Group, MousePointer2, Scissors, Trash2 } from "lucide-react";
 import {
   ClipboardEvent as ReactClipboardEvent,
@@ -89,6 +90,7 @@ export function SpaceCanvas({ space, onChange, expanded = false }: SpaceCanvasPr
   };
 
   const addPayloads = async (payloads: DraftPayload[], x: number, y: number, groupId?: string) => {
+    playSound("drop");
     const cards = payloads.map((payload, index) => cardFromPayload(space.id, payload, x + index * 18, y + index * 18));
     const nextCards = [...space.cards, ...cards];
     const groups = space.groups.map(group => {
@@ -127,6 +129,7 @@ export function SpaceCanvas({ space, onChange, expanded = false }: SpaceCanvasPr
 
   const deleteSelection = () => {
     if (!selectedCardIds.length && !selectedGroupId) return;
+    playSound("delete");
     const deleteIds = new Set(selectedCardIds);
     const groups = selectedGroupId
       ? space.groups.filter((group) => group.id !== selectedGroupId)
@@ -143,6 +146,7 @@ export function SpaceCanvas({ space, onChange, expanded = false }: SpaceCanvasPr
   const groupSelected = () => {
     const bounds = computeBoundingBox(selectedCards);
     if (!bounds || selectedCards.length < 2) return;
+    playSound("group");
     const orderedCards = [...selectedCards].sort((a, b) => {
       const first = space.cards.findIndex((card) => card.id === a.id);
       const second = space.cards.findIndex((card) => card.id === b.id);
@@ -176,11 +180,13 @@ export function SpaceCanvas({ space, onChange, expanded = false }: SpaceCanvasPr
 
   const ungroupSelected = () => {
     if (selectedGroupId) {
+      playSound("release");
       update({ ...space, groups: space.groups.filter((group) => group.id !== selectedGroupId) });
       setSelectedGroupId(null);
       return;
     }
     if (!selectedCardIds.length) return;
+    playSound("release");
     update({
       ...space,
       groups: space.groups.filter((group) => !group.cardIds.some((id) => selectedCardIds.includes(id))),
@@ -317,7 +323,7 @@ export function SpaceCanvas({ space, onChange, expanded = false }: SpaceCanvasPr
         }}
       >
         <div className={`relative ${expanded ? "h-[1180px] w-[1260px]" : "h-[860px] w-[860px]"}`}>
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_84%_12%,rgba(94,106,210,0.18),transparent_18%),linear-gradient(rgba(255,255,255,0.04)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.04)_1px,transparent_1px)] [background-size:auto,28px_28px,28px_28px]" />
+          <div className="spaces-dot-grid pointer-events-none absolute inset-0" />
 
           {space.cards.length === 0 ? (
             <div className="absolute left-8 top-8 max-w-[300px] rounded-md border border-[#23252a] bg-[#0f1011] p-5 text-[#f7f8f8] shadow-[rgba(0,0,0,0.4)_0px_2px_4px_0px]">
@@ -340,10 +346,12 @@ export function SpaceCanvas({ space, onChange, expanded = false }: SpaceCanvasPr
               onRename={(title) => update({ ...space, groups: space.groups.map((item) => (item.id === group.id ? { ...item, title } : item)) })}
               onMove={(dx, dy) => moveGroup(group, dx, dy)}
               onUngroup={() => {
+                playSound("release");
                 update({ ...space, groups: space.groups.filter((item) => item.id !== group.id) });
                 setSelectedGroupId(null);
               }}
               onDelete={() => {
+                playSound("delete");
                 const ids = new Set(group.cardIds);
                 update({
                   ...space,
@@ -370,6 +378,7 @@ export function SpaceCanvas({ space, onChange, expanded = false }: SpaceCanvasPr
               onDrag={moveCards}
               onUpdate={(updated) => update({ ...space, cards: space.cards.map((item) => (item.id === updated.id ? updated : item)) })}
               onDelete={() => {
+                playSound("delete");
                 update({ ...space, cards: space.cards.filter((item) => item.id !== card.id) });
                 setSelectedCardIds((ids) => ids.filter((id) => id !== card.id));
               }}
