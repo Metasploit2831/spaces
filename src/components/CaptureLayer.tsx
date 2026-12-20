@@ -34,6 +34,23 @@ export function CaptureLayer() {
     const handleMouseOver = (event: MouseEvent) => {
       const target = event.target as HTMLElement | null;
       if (!target || target.closest("[data-spaces-root]")) return;
+      const isX = /^(www\.|mobile\.)?(x|twitter)\.com$/i.test(location.hostname);
+      const player = isX ? target.closest('[data-testid="videoPlayer"], [data-testid="videoComponent"]') : null;
+      const article = isX ? target.closest("article") : null;
+      const video = player?.querySelector("video") || (isX ? target.closest("video") : null);
+      if (isX && (player || video)) {
+        const rect = (player || video)!.getBoundingClientRect();
+        const post = article?.querySelector<HTMLAnchorElement>('a[href*="/status/"] time')?.closest("a") || article?.querySelector<HTMLAnchorElement>('a[href*="/status/"]');
+        const url = post?.href || (/\/status\/\d+/.test(location.pathname) ? location.href : "");
+        if (url) {
+          setHoverCapture({
+            x: Math.max(8, Math.min(rect.right - 38, window.innerWidth - 40)),
+            y: Math.max(8, rect.top + 8),
+            payload: { type: "video", url, content: article?.querySelector('[data-testid="tweetText"]')?.textContent || "X video" },
+          });
+          return;
+        }
+      }
       const image = target.closest("img") as HTMLImageElement | null;
       const media = target.closest("video,audio") as HTMLMediaElement | null;
       const link = target.closest("a") as HTMLAnchorElement | null;
@@ -83,11 +100,11 @@ export function CaptureLayer() {
 
     const clearHover = () => setHoverCapture(null);
     document.addEventListener("mouseup", handleMouseUp);
-    document.addEventListener("mouseover", handleMouseOver);
+    document.addEventListener("mouseover", handleMouseOver, true);
     document.addEventListener("scroll", clearHover, true);
     return () => {
       document.removeEventListener("mouseup", handleMouseUp);
-      document.removeEventListener("mouseover", handleMouseOver);
+      document.removeEventListener("mouseover", handleMouseOver, true);
       document.removeEventListener("scroll", clearHover, true);
     };
   }, []);
