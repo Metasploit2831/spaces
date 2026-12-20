@@ -20,8 +20,8 @@ export function CaptureButton({ x, y, payload }: CaptureButtonProps) {
       }}
       className="fixed z-[2147483646] grid h-8 w-8 cursor-grab place-items-center rounded-md border border-zinc-800 bg-zinc-950 text-mint shadow-2xl transition hover:scale-105 active:cursor-grabbing"
       style={{ left: x, top: y }}
-      title="Add to Spaces"
-      aria-label="Add to Spaces"
+      title={payload.type === "video" ? "Drag video into Spaces" : "Add to Spaces"}
+      aria-label={payload.type === "video" ? "Drag video into Spaces" : "Add to Spaces"}
     >
       <Plus size={16} />
     </button>
