@@ -1,0 +1,26 @@
+name: Build Spaces Chrome Extension
+on:
+  push:
+    branches:
+      - feature/video-support
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Package Chrome extension
+        run: cd dist && zip -r ../spaces-video-support.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spaces-video-support
+          path: spaces-video-support.zip
+          retention-days: 7
