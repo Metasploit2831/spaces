@@ -95,7 +95,7 @@ export function SpacesSidebar() {
     if (spaces.some((item) => item.id === space.id)) {
       const next = updateSpace(spaces, space);
       setSpaces(next);
-      saveSpaces(next);
+      void saveSpaces(next).catch(error => { setSaveState("Save"); console.error("Unable to autosave Space", error); });
     }
   };
 
@@ -104,7 +104,12 @@ export function SpacesSidebar() {
     setSaveState("Saving...");
     const nextSpace = { ...activeSpace, updatedAt: nowIso() };
     const next = updateSpace(spaces, nextSpace);
-    await persist(next);
+    try { await persist(next); }
+    catch (error) {
+      setSaveState("Save");
+      window.alert("Unable to save Space. Browser storage may be full. Remove large clips and try again.");
+      return;
+    }
     setActiveSpace(nextSpace);
     await setActiveSpaceId(nextSpace.id);
     setSaveState("Saved");
