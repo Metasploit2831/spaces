@@ -12,7 +12,7 @@ type CanvasToolbarProps = {
 
 export function CanvasToolbar({ canGroup, hasSelection, onAddText, onGroup, onUngroup, onDelete }: CanvasToolbarProps) {
   return (
-    <div className="flex items-center gap-1.5 border-y border-[#23252a] bg-[#08090a] px-3 py-2">
+    <div className="spaces-dock flex items-center gap-1.5 px-2 py-2">
       <IconButton label="Add text note" onClick={onAddText}>
         <FileText size={15} />
       </IconButton>
