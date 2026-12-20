@@ -15,7 +15,7 @@ type SpacesHomeProps = {
 
 function Preview({ space }: { space: Space }) {
   return (
-    <div className="relative h-20 overflow-hidden rounded-md border border-[#23252a] bg-[#0f1011]">
+    <div className="spaces-folder-preview relative h-24 overflow-hidden rounded-lg border border-[#23252a] bg-[#0f1011]">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_75%_15%,rgba(94,106,210,0.22),transparent_24%),linear-gradient(rgba(255,255,255,0.04)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.04)_1px,transparent_1px)] [background-size:auto,18px_18px,18px_18px]" />
       {space.groups.slice(0, 2).map((group) => (
         <div
@@ -56,7 +56,7 @@ export function SpacesHome({ spaces, onCreate, onOpen, onRename, onDuplicate, on
         {spaces.length > 0 ? (
           <button
             onClick={onCreate}
-            className="group flex w-full items-center gap-3 rounded-md border border-[#23252a] bg-[#161718] p-3 text-left transition hover:bg-[#23252a]"
+            className="spaces-folder group flex w-full items-center gap-3 rounded-md border border-[#23252a] bg-[#161718] p-3 text-left transition hover:bg-[#23252a]"
           >
             <div className="grid h-11 w-11 place-items-center rounded-md border border-[#23252a] bg-[#0f1011] text-[#e4f222] transition group-hover:border-[#323334]">
               <Plus size={22} />
@@ -82,7 +82,7 @@ export function SpacesHome({ spaces, onCreate, onOpen, onRename, onDuplicate, on
         ) : null}
 
         {filtered.map((space) => (
-          <article key={space.id} className="relative rounded-md border border-[#23252a] bg-[#0f1011] p-3 text-[#f7f8f8] shadow-[rgba(0,0,0,0.4)_0px_2px_4px_0px] transition hover:bg-[#161718]">
+          <article key={space.id} className="spaces-folder relative rounded-md border border-[#23252a] bg-[#0f1011] p-3 text-[#f7f8f8] shadow-[rgba(0,0,0,0.4)_0px_2px_4px_0px] transition hover:bg-[#161718]">
             <Preview space={space} />
             <div className="mt-3 flex items-start gap-3">
               <button className="min-w-0 flex-1 text-left" onClick={() => onOpen(space)}>
