@@ -1,3 +1,4 @@
+import { playSound } from "../lib/sounds";
 import { AudioLines, Copy, File, FileImage, Film, Image, Link2, LucideIcon, MoreHorizontal, Play, Trash2 } from "lucide-react";
 import { CSSProperties, PointerEvent, useState } from "react";
 import { formatBytes, domainFromUrl, relativeTime } from "../lib/sourceMetadata";
@@ -51,6 +52,7 @@ export function CardNode({
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if ((event.target as HTMLElement).closest("button,textarea,input,a,video")) return;
+    playSound("pick");
     onSelect(event.shiftKey);
     setDragStart({ x: event.clientX, y: event.clientY });
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -69,7 +71,7 @@ export function CardNode({
   return (
     <div
       data-card-node
-      className={`absolute left-0 top-0 z-10 cursor-grab select-none rounded-md border bg-[#0f1011] text-[#f7f8f8] shadow-[rgba(0,0,0,0.4)_0px_2px_4px_0px] transition ${
+      className={`spaces-card absolute left-0 top-0 z-10 cursor-grab select-none rounded-md border bg-[#0f1011] text-[#f7f8f8] shadow-[rgba(0,0,0,0.4)_0px_2px_4px_0px] transition ${
         selected
           ? "border-[#5e6ad2] shadow-[rgba(0,0,0,0.2)_0px_0px_0px_1px]"
           : "border-[#23252a] hover:border-[#323334] hover:bg-[#161718]"
@@ -77,7 +79,8 @@ export function CardNode({
       style={style}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
-      onPointerUp={() => setDragStart(null)}
+      onPointerUp={() => { if (dragStart) playSound("drop"); setDragStart(null); }}
+      onPointerCancel={() => setDragStart(null)}
       onContextMenu={(event) => {
         event.preventDefault();
         setMenuOpen(true);
