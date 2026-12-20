@@ -15,7 +15,11 @@ function chromeGet<T>(key: string, fallback: T): Promise<T> {
 }
 
 function chromeSet(values: Record<string, unknown>): Promise<void> {
-  return new Promise((resolve) => chrome.storage.local.set(values, resolve));
+  return new Promise((resolve, reject) => chrome.storage.local.set(values, () => {
+    const error = chrome.runtime.lastError;
+    if (error) reject(new Error(error.message || "Unable to save Space"));
+    else resolve();
+  }));
 }
 
 export async function getSpaces(): Promise<Space[]> {
