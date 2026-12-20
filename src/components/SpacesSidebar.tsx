@@ -1,5 +1,6 @@
+import { configureSound, playSound, readSoundSettings, saveSoundSettings } from "../lib/sounds";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronRight, Home, Maximize2, PanelRightClose, Save, X } from "lucide-react";
+import { ChevronRight, Home, Maximize2, PanelRightClose, Save, Volume2, VolumeX, X } from "lucide-react";
 import { PointerEvent, useEffect, useMemo, useState } from "react";
 import {
   createSpace,
@@ -21,6 +22,10 @@ import { ViewCanvasModal } from "./ViewCanvasModal";
 type SaveState = "Save" | "Saving..." | "Saved";
 
 export function SpacesSidebar() {
+  const [sound, setSound] = useState({enabled:false,volume:0.35});
+  const [soundOpen, setSoundOpen] = useState(false);
+  useEffect(() => { void readSoundSettings().then(value => { setSound(value); configureSound(value.enabled,value.volume); }); }, []);
+  const changeSound = (enabled:boolean, volume:number) => { setSound({enabled,volume}); saveSoundSettings(enabled,volume); if(enabled) playSound("tick"); };
   const [spaces, setSpaces] = useState<Space[]>([]);
   const [activeSpace, setActiveSpace] = useState<Space | null>(null);
   const [screen, setScreen] = useState<"home" | "canvas">("home");
@@ -75,6 +80,7 @@ export function SpacesSidebar() {
   };
 
   const openSpace = async (space: Space) => {
+    playSound("open");
     setActiveSpace(space);
     setScreen("canvas");
     setSaveState("Saved");
@@ -82,6 +88,7 @@ export function SpacesSidebar() {
   };
 
   const createNew = async () => {
+    playSound("open");
     const next = createSpace();
     setActiveSpace(next);
     setScreen("canvas");
@@ -113,6 +120,7 @@ export function SpacesSidebar() {
     setActiveSpace(nextSpace);
     await setActiveSpaceId(nextSpace.id);
     setSaveState("Saved");
+    playSound("save");
     setTimeout(() => {
       setScreen("home");
       setSaveState("Save");
@@ -143,7 +151,7 @@ export function SpacesSidebar() {
     return (
       <button
         data-spaces-root
-        onClick={() => setCollapsed(false)}
+        onClick={() => { setCollapsed(false); playSound("open"); }}
         className="fixed right-3 top-1/2 z-[2147483644] flex -translate-y-1/2 items-center gap-2 rounded-md border border-[#23252a] bg-[#161718] px-3 py-2 text-[12px] font-medium tracking-[-0.01em] text-[#f7f8f8] shadow-[rgba(8,9,10,0.6)_0px_4px_32px_0px]"
       >
         <ChevronRight size={15} className="rotate-180 text-[#e4f222]" />
@@ -158,7 +166,7 @@ export function SpacesSidebar() {
         data-spaces-root
         initial={{ x: 40, opacity: 0 }}
         animate={{ x: 0, opacity: 1 }}
-        className={`fixed right-0 top-0 z-[2147483644] flex h-screen flex-col overflow-hidden border-l border-[#23252a] bg-[#08090a] text-[#f7f8f8] shadow-[rgba(8,9,10,0.6)_0px_4px_32px_0px] transition ${
+        className={`spaces-shell fixed right-2 top-2 z-[2147483644] flex h-[calc(100vh-16px)] flex-col overflow-hidden border-l border-[#23252a] bg-[#08090a] text-[#f7f8f8] shadow-[rgba(8,9,10,0.6)_0px_4px_32px_0px] transition ${
           dragActive ? "ring-2 ring-inset ring-[#5e6ad2]/50" : ""
         }`}
         style={{ width: sidebarWidth }}
@@ -211,7 +219,12 @@ export function SpacesSidebar() {
                 </Button>
               </>
             ) : null}
-            <IconButton label="Collapse Spaces" onClick={() => setCollapsed(true)}>
+            <IconButton label="Sound settings" onClick={() => setSoundOpen(v => !v)}>{sound.enabled ? <Volume2 size={16}/> : <VolumeX size={16}/>}</IconButton>
+            {soundOpen && <div className="absolute right-3 top-16 z-50 w-48 rounded-xl border border-[#323334] bg-[#161718] p-3 shadow-xl">
+              <label className="flex items-center justify-between text-xs">UI sounds <input type="checkbox" checked={sound.enabled} onChange={e => changeSound(e.target.checked,sound.volume)}/></label>
+              <label className="mt-3 block text-xs">Volume <input className="mt-2 w-full" type="range" min="0" max="1" step="0.05" value={sound.volume} onChange={e => changeSound(sound.enabled,Number(e.target.value))}/></label>
+            </div>}
+            <IconButton label="Collapse Spaces" onClick={() => { playSound("close"); setCollapsed(true); }}>
               <X size={16} />
             </IconButton>
           </div>
