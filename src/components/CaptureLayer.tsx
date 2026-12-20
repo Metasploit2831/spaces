@@ -59,7 +59,7 @@ export function CaptureLayer() {
           y: rect.top + 10,
           payload: {
             type: media.tagName.toLowerCase() === "audio" ? "audio" : "video",
-            src: media.currentSrc || media.getAttribute("src") || undefined,
+            src: (media.currentSrc || media.getAttribute("src") || "").startsWith("blob:") ? undefined : media.currentSrc || media.getAttribute("src") || undefined,
             url: window.location.href,
             content: document.title,
           },

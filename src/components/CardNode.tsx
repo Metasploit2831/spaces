@@ -38,6 +38,7 @@ export function CardNode({
   onSendBack,
 }: CardNodeProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [videoError, setVideoError] = useState(false);
   const [dragStart, setDragStart] = useState<{ x: number; y: number } | null>(null);
   const [badge, BadgeIcon] = typeBadge(card);
 
@@ -48,7 +49,7 @@ export function CardNode({
   };
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if ((event.target as HTMLElement).closest("button,textarea,input,a")) return;
+    if ((event.target as HTMLElement).closest("button,textarea,input,a,video")) return;
     onSelect(event.shiftKey);
     setDragStart({ x: event.clientX, y: event.clientY });
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -95,11 +96,12 @@ export function CardNode({
         <img className="max-h-44 w-full object-cover" src={card.src} alt={card.content || "Captured visual"} />
       ) : null}
 
-      {card.type === "video" && card.src ? (
+      {card.type === "video" && card.src && !videoError ? (
         <div className="border-b border-[#23252a]">
           <video
             className="max-h-44 w-full bg-[#08090a] object-cover"
             src={card.src}
+            onError={() => setVideoError(true)}
             controls
             muted
             playsInline
@@ -129,6 +131,8 @@ export function CardNode({
             <Film size={18} />
           </div>
           <p className="line-clamp-2 text-sm font-bold">{card.fileName || card.content || card.url || "Captured video"}</p>
+          {videoError && <p role="status" className="mt-1 text-xs text-red-400">Video cannot be played here.</p>}
+          {card.url && /^https?:\/\//i.test(card.url) && <a href={card.url} target="_blank" rel="noreferrer" className="mt-2 block text-xs text-[#a5aaff]">Open original video ↗</a>}
           <p className="mt-1 text-xs text-[#8a8f98]">
             {card.fileType || domainFromUrl(card.url || card.sourceUrl)} {card.fileSize ? `· ${formatBytes(card.fileSize)}` : ""}
           </p>
