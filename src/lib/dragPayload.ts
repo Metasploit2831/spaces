@@ -15,7 +15,10 @@ export function payloadFromUrl(value: string): DraftPayload {
     const parsed = new URL(url);
     if (!["http:", "https:"].includes(parsed.protocol)) return { type: "text", content: url };
     if (/\.(mp4|webm|mov|m4v|ogv)$/i.test(parsed.pathname)) return { type: "video", src: url, url, content: url };
-    if (/^(www\.|m\.)?youtube\.com$|^youtu\.be$|^(www\.|player\.)?vimeo\.com$/i.test(parsed.hostname)) return { type: "video", url, content: url };
+    if (/^(www\.|m\.)?youtube\.com$|^youtu\.be$|^(www\.|player\.)?vimeo\.com$/i.test(parsed.hostname)) {
+      const id = parsed.hostname === "youtu.be" ? parsed.pathname.split("/")[1] : parsed.searchParams.get("v") || parsed.pathname.match(/^\/(?:shorts|embed|live)\/([^/]+)/)?.[1];
+      return { type: "video", url, content: url, thumbnail: id && /^[\w-]{11}$/.test(id) ? "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg" : undefined };
+    }
     if (/^(www\.|mobile\.)?(x|twitter)\.com$/i.test(parsed.hostname) && /\/status\/\d+/.test(parsed.pathname)) return { type: "video", url, content: "X post / video reference" };
     if (/(^|\.)instagram\.com$/i.test(parsed.hostname) && /^\/(reel|reels|tv)\//.test(parsed.pathname) ||
         /(^|\.)(tiktok\.com|dailymotion\.com|twitch\.tv|loom\.com|wistia\.com)$/i.test(parsed.hostname)) return { type: "video", url, content: url };
@@ -30,7 +33,7 @@ export function parseSpacesPayload(dataTransfer: DataTransfer): DraftPayload | n
       const payload = JSON.parse(custom) as DraftPayload;
       if (payload.url && (payload.type === "link" || payload.type === "video")) {
         const detected = payloadFromUrl(payload.url);
-        if (detected.type === "video") return { ...payload, ...detected, content: payload.content || detected.content, src: detected.src || (payload.src?.startsWith("blob:") ? undefined : payload.src) };
+        if (detected.type === "video") return { ...payload, ...detected, content: payload.content || detected.content, thumbnail: payload.thumbnail || detected.thumbnail, src: detected.src || (payload.src?.startsWith("blob:") ? undefined : payload.src) };
       }
       return payload;
     } catch {
