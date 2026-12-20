@@ -17,6 +17,8 @@ export function payloadFromUrl(value: string): DraftPayload {
     if (/\.(mp4|webm|mov|m4v|ogv)$/i.test(parsed.pathname)) return { type: "video", src: url, url, content: url };
     if (/^(www\.|m\.)?youtube\.com$|^youtu\.be$|^(www\.|player\.)?vimeo\.com$/i.test(parsed.hostname)) return { type: "video", url, content: url };
     if (/^(www\.|mobile\.)?(x|twitter)\.com$/i.test(parsed.hostname) && /\/status\/\d+/.test(parsed.pathname)) return { type: "video", url, content: "X post / video reference" };
+    if (/(^|\.)instagram\.com$/i.test(parsed.hostname) && /^\/(reel|reels|tv)\//.test(parsed.pathname) ||
+        /(^|\.)(tiktok\.com|dailymotion\.com|twitch\.tv|loom\.com|wistia\.com)$/i.test(parsed.hostname)) return { type: "video", url, content: url };
     return { type: "link", url, content: url };
   } catch { return { type: "text", content: url }; }
 }
