@@ -34,22 +34,31 @@ export function CaptureLayer() {
     const handleMouseOver = (event: MouseEvent) => {
       const target = event.target as HTMLElement | null;
       if (!target || target.closest("[data-spaces-root]")) return;
-      const isX = /^(www\.|mobile\.)?(x|twitter)\.com$/i.test(location.hostname);
-      const player = isX ? target.closest('[data-testid="videoPlayer"], [data-testid="videoComponent"]') : null;
-      const article = isX ? target.closest("article") : null;
-      const video = player?.querySelector("video") || (isX ? target.closest("video") : null);
-      if (isX && (player || video)) {
-        const rect = (player || video)!.getBoundingClientRect();
-        const post = article?.querySelector<HTMLAnchorElement>('a[href*="/status/"] time')?.closest("a") || article?.querySelector<HTMLAnchorElement>('a[href*="/status/"]');
-        const url = post?.href || (/\/status\/\d+/.test(location.pathname) ? location.href : "");
-        if (url) {
-          setHoverCapture({
-            x: Math.max(8, Math.min(rect.right - 38, window.innerWidth - 40)),
-            y: Math.max(8, rect.top + 8),
-            payload: { type: "video", url, content: article?.querySelector('[data-testid="tweetText"]')?.textContent || "X video" },
-          });
-          return;
-        }
+      // Players often cover the actual video with custom controls. Hit-test
+      // the rendered video rectangle instead of relying on event.target.
+      const inside = (element: Element) => {
+        const rect = element.getBoundingClientRect();
+        return rect.width >= 48 && rect.height >= 32 &&
+          event.clientX >= rect.left && event.clientX <= rect.right &&
+          event.clientY >= rect.top && event.clientY <= rect.bottom;
+      };
+      const video = target.closest("video") || Array.from(document.querySelectorAll("video")).find(inside);
+      const frame = target.closest("iframe") as HTMLIFrameElement | null;
+      const embedded = frame && /youtube(?:-nocookie)?\.com\/embed|player\.vimeo\.com\/video|dailymotion\.com\/embed|twitch\.tv\/|instagram\.com\/.*embed/i.test(frame.src) ? frame : null;
+      if (video || embedded) {
+        const rect = (video || embedded)!.getBoundingClientRect();
+        const article = target.closest("article") || video?.closest("article");
+        const post = article?.querySelector('a[href*="/status/"] time')?.closest("a") as HTMLAnchorElement | null;
+        const permalink = post || article?.querySelector<HTMLAnchorElement>('a[href*="/status/"], a[href*="/reel/"], a[href*="/p/"], a[href*="/video/"]');
+        const raw = video?.currentSrc || video?.src || "";
+        const src = /^https?:\/\//i.test(raw) && !/\.(m3u8|mpd)(?:$|\?)/i.test(raw) ? raw : undefined;
+        const url = permalink?.href || embedded?.src || location.href;
+        setHoverCapture({
+          x: Math.max(8, Math.min(rect.left + 8, window.innerWidth - 40)),
+          y: Math.max(8, Math.min(rect.top + 8, window.innerHeight - 40)),
+          payload: { type: "video", src, url, content: article?.querySelector('[data-testid="tweetText"]')?.textContent || video?.getAttribute("aria-label") || document.title || "Captured video" },
+        });
+        return;
       }
       const image = target.closest("img") as HTMLImageElement | null;
       const media = target.closest("video,audio") as HTMLMediaElement | null;
