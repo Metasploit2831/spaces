@@ -4,6 +4,7 @@ import { CapturePill } from "./CapturePill";
 import { DraftPayload } from "../types/space";
 
 type HoverCapture = {
+  video?: HTMLVideoElement;
   x: number;
   y: number;
   payload: DraftPayload;
@@ -56,7 +57,8 @@ export function CaptureLayer() {
         setHoverCapture({
           x: Math.max(8, Math.min(rect.left + 8, window.innerWidth - 40)),
           y: Math.max(8, Math.min(rect.top + 8, window.innerHeight - 40)),
-          payload: { type: "video", src, url, content: article?.querySelector('[data-testid="tweetText"]')?.textContent || video?.getAttribute("aria-label") || document.title || "Captured video" },
+          video: video instanceof HTMLVideoElement ? video : undefined,
+          payload: { type: "video", src, url, thumbnail: video instanceof HTMLVideoElement ? video.poster || undefined : undefined, content: article?.querySelector('[data-testid="tweetText"]')?.textContent || video?.getAttribute("aria-label") || document.title || "Captured video" },
         });
         return;
       }
