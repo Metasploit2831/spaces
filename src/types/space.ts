@@ -6,6 +6,7 @@ export type SpaceCard = {
   type: CardType;
   content?: string;
   src?: string;
+  thumbnail?: string;
   url?: string;
   fileName?: string;
   fileType?: string;
